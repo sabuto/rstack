@@ -108,7 +108,7 @@ class Installation(unittest.TestCase):
             manage('install', DIST, 'codex', store=store)
             original = (store / 'current').resolve()
             links = list((Path(folder) / '.agents/skills').iterdir())
-            self.assertEqual(len(links), 62)
+            self.assertEqual(len(links), 66)
             for link in links:
                 self.assertIn('name: ' + link.name + '\n', (link / 'SKILL.md').read_text())
             manage('update', DIST, store=store)
@@ -122,7 +122,9 @@ class Installation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             settings = Path(folder) / 'settings.json'
             settings.write_text('{"default":"cheap","models":{"obsolete":["old","old"]}}')
-            with patch('builtins.input', side_effect=['economy', '', '', '', '', 'y']):
+            models = json.loads((ROOT / 'profiles.json').read_text())['models']
+            answers = ['economy'] + [''] * len(models) + ['y']
+            with patch('builtins.input', side_effect=answers):
                 setup(settings)
             self.assertEqual(json.loads(settings.read_text()), {'default': 'economy', 'models': {}})
 
@@ -144,7 +146,7 @@ class Installation(unittest.TestCase):
             plugin = DIST / host
             self.assertIn('Lauren Tan', (plugin / 'LICENSE').read_text())
             skills = list(plugin.glob('skills/*/SKILL.md'))
-            self.assertEqual(len(skills), 62)
+            self.assertEqual(len(skills), 66)
             for skill in skills:
                 self.assertIn('../../adapter.md', skill.read_text())
 
@@ -161,5 +163,5 @@ class Installation(unittest.TestCase):
             conflict.unlink()
             install_codex(home)
             install_codex(home)
-            self.assertEqual(len(list(directory.iterdir())), 62)
+            self.assertEqual(len(list(directory.iterdir())), 66)
             self.assertTrue((directory / 'rstack-arena/SKILL.md').is_file())

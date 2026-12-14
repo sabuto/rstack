@@ -4,6 +4,7 @@ import sys
 from pathlib import Path
 
 import accounts
+import repository
 
 
 SETTINGS = Path.home() / '.config/rstack/settings.json'
@@ -96,9 +97,16 @@ if __name__ == '__main__':
     parser.add_argument('--bind', nargs=3, metavar=('DRIVER', 'ALIAS', 'INSTANCE'))
     parser.add_argument('--clear', choices=accounts.DRIVERS)
     parser.add_argument('--profile')
+    parser.add_argument('--repo', type=Path, default=Path.cwd())
+    parser.add_argument('--failures', type=int, default=0, help='Verified failed attempts at the same task')
+    parser.add_argument('--template', action='store_true', help='Print a suggested .rstack.yaml without writing it')
+    parser.add_argument('--status', action='store_true')
+    parser.add_argument('--dry-run', action='store_true', help='Show policy and targets without launching agents')
     parser.add_argument('--check', action='store_true', help='Validate all seats against T3 capability JSON on stdin')
     args = parser.parse_args()
     try:
+        if sum(bool(mode) for mode in (args.template, args.dry_run, args.status, args.show, args.discover, args.setup)) > 1:
+            parser.error('Choose only one management operation')
         if args.discover:
             for provider in json.load(sys.stdin)['providers']:
                 if provider['driverKind'] in accounts.DRIVERS:
@@ -115,14 +123,27 @@ if __name__ == '__main__':
                 parser.error('Specify --account or --clear for project setup')
             setup()
             sys.exit()
-        config = load_config()
+        config = repository.apply(load_config(), args.repo, args.profile, args.failures)
+        profile = config['default']
+        if args.template:
+            print(repository.template(Path(config['repository']['root']), args.profile or 'everyday'), end='')
+            sys.exit()
+        if args.status:
+            print(json.dumps({'profile': profile, **config['repository'], 'roles': config['profiles'][profile]}, indent=2))
+            sys.exit()
         if args.show:
             config['accounts'] = accounts.read_accounts()
             print(json.dumps(config, indent=2))
             sys.exit()
-        if not args.role:
-            parser.error('Specify a role')
+        if not args.role and not args.dry_run:
+            parser.error('Specify a role or --dry-run')
         capabilities = json.load(sys.stdin) if args.check else None
-        print(json.dumps(targets(config, args.profile or config['default'], args.role, capabilities, accounts.context(args)), indent=2))
-    except (KeyError, ValueError, TypeError, AttributeError) as error:
+        routing = accounts.context(args)
+        roles = [args.role] if args.role else config['profiles'][profile]
+        plan = {role: targets(config, profile, role, capabilities, routing) for role in roles}
+        if args.dry_run:
+            print(json.dumps({'profile': profile, 'checked': args.check, 'policy': config['repository'], 'roles': plan}, indent=2))
+        else:
+            print(json.dumps(plan[args.role], indent=2))
+    except (KeyError, ValueError, TypeError, AttributeError, OSError) as error:
         parser.error(f'Cannot resolve routing: {error}. Check profile and available providers.')

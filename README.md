@@ -2,7 +2,49 @@
 
 Personal pstack distribution for T3 Code. The upstream Claude harness is pinned in `pstack.lock` at v0.15.51. The build retains Lauren Tan’s MIT licence in each generated tree. No generated skills, credentials or local provider settings belong in Git.
 
-## Managed installation (v0.3.0)
+## Repository profiles (v0.4.0)
+
+Existing checkouts keep their machine profile. To opt in, ask `/rstack:setup` or `$rstack-setup` in the target checkout. Preview a starter policy with `python3 route.py --repo /path/to/checkout --template` from the rstack distribution. It prints a suggestion only. A unique `verify-*` skill in `.claude/skills`, `.agents/skills` or `.codex/skills` is suggested as required. Review it before adding `.rstack.yaml` at the Git root.
+
+```yaml
+version: 1
+profile: everyday
+orchestration:
+  max_parallel_agents: 3
+  automatic_escalation: true
+  maximum_automatic_effort: high
+  independent_review: true
+effort:
+  implementation: medium
+  swarm: low
+```
+
+For Sonnsturant, append this only where the verification skill is present:
+
+```yaml
+verification:
+  skill: verify-sonnsturant
+  required_before_completion: true
+```
+
+The dependency-free reader supports a strict YAML subset: unquoted words, digits, hyphens, underscores, `true`/`false`, comments and two-space nested mappings. Unknown keys, duplicate entries, paths, accounts, scripts and missing selected verification skills fail validation. Optional `safety` keys `production_changes` and `deployment` only accept `approval_required`. Neither repository preferences nor skill instructions grant tool permissions.
+
+Everyday uses Claude Haiku Medium for research, Claude Opus Medium for refactoring and Claude Opus High for complex debugging. Routine fixes, documentation and swarm workers use Low. Normal development, architecture, tests and review use Medium.
+
+`--failures 2` signals two verified unsuccessful attempts at the same task; the router raises effort by one step up to the ceiling, not once per invocation. The agent tracks attempts, schedules batches and performs review and verification; the CLI only resolves preferences. No automatic changes to the parent session, account choices or project defaults in T3.
+
+Use `/rstack:status` for effective policy, `/rstack:models` for role assignments, `/rstack:profile` to switch and `/rstack:dry-run` to preview a task. Codex equivalents use `$rstack-` instead of `/rstack:`. From the distribution root:
+
+```sh
+python3 route.py --repo /path/to/checkout --status
+python3 route.py feature --repo /path/to/checkout --dry-run --project PROJECT_ID
+python3 route.py feature --repo /path/to/checkout --dry-run --project PROJECT_ID --failures 2
+python3 lifecycle.py --repo /path/to/checkout --project PROJECT_ID
+```
+
+Profile priority: explicit `--profile`, repository, machine, shipped default. Per-role effort overrides take priority over `effort.default` and profile values; use the role names in `--status` or aliases `implementation` and `complex_debugging`. A repository-selected Maximum profile is capped at High unless explicitly requested. Repository effort values and automatic ceilings are low, medium or high. The agent honours the lower of the configured concurrency and profile limit (Economy 2, Everyday 3, others 4). Different checkouts can share this file without sharing account settings.
+
+## Managed installation
 
 Use Python 3.10+, Git and tar on macOS or Linux, plus the Claude CLI for Claude. From this repository:
 
@@ -13,7 +55,7 @@ python3 rstack.py doctor
 
 Install builds both hosts by default. Add `--host claude` or `--host codex` at install time to select one. The local Claude marketplace is `rstack-local`; Codex discovers `~/.agents/skills/rstack-*` links. Each installed link matches the skill name; internal directories keep upstream names for relative references. Start a fresh session and try `/rstack:doctor` or `$rstack-doctor`.
 
-Run `python3 rstack.py setup` (or `/rstack:setup`) to choose economy, balanced, maximum or original-pstack and override provider/model pairs in `~/.config/rstack/settings.json`. Press Enter to retain a choice. `python3 route.py --show` displays effective settings. These profiles control T3 instructions, not standalone agent permissions. Doctor checks local registration by default. For model checks use `python3 rstack.py doctor --check < capabilities.local.json` with a complete T3 provider catalog. This validates advertised options, not authentication or agent execution.
+Run `python3 rstack.py setup` to choose economy, everyday, balanced, maximum or original-pstack and override provider/model pairs in `~/.config/rstack/settings.json`. Press Enter to retain a choice. `python3 route.py --show` displays effective settings. These profiles control T3 instructions, not standalone agent permissions. Doctor checks local registration by default. For model checks use `python3 rstack.py doctor --check < capabilities.local.json` with a complete T3 provider catalog. This validates advertised options, not authentication or agent execution.
 
 - `python3 rstack.py update` builds the current checkout, not a remote branch. Fetch and review source changes first.
 - `python3 rstack.py rollback` swaps the current and previous installations. It does not undo profile edits.

@@ -8,6 +8,7 @@ import sys
 import tempfile
 
 import accounts
+import repository
 from route import load_config, targets
 
 
@@ -24,10 +25,14 @@ def skills(release):
     return {path.parent.name for path in release.glob('codex/skills/*/SKILL.md')}
 
 
-def doctor(store, check, routing=None):
-    config = load_config()
+def doctor(store, check, routing=None, repo='.'):
+    config = repository.apply(load_config(), repo)
     profile = config['default']
     print('Profile:', profile)
+    policy = config['repository']
+    print('Repository:', policy['root'], 'Configured:', policy['configured'])
+    print('Concurrency:', policy['max_parallel_agents'], 'Automatic escalation:', policy['automatic_escalation'])
+    print('Verification:', policy['verification_skill'] or 'not pinned', 'Required:', policy['required_before_completion'])
     problems = []
     active = store / 'current'
     if not (active / 'hosts.json').is_file():
@@ -54,7 +59,8 @@ def doctor(store, check, routing=None):
                 seats = targets(config, profile, role, catalog, routing)
                 instances = [seat.get('providerInstanceId', catalog.get('inheritedProviderInstanceId')) for seat in seats]
                 providers = accounts.providers_by_id(catalog)
-                names = [f"{providers[item].get('displayName') or item} ({item})" for item in instances]
+                names = [f"{providers[item].get('displayName') or item} ({item}) {seat.get('model', 'inherit')} "
+                         f"{next(iter(seat.get('options', {}).values()), 'inherit')}" for item, seat in zip(instances, seats)]
                 print(role + (' pool' if role in ('judge', 'review') else '') + ':', ', '.join(names))
             except (KeyError, ValueError, TypeError) as error:
                 problems.append(f'{role}: {error}')
@@ -171,13 +177,14 @@ def manage(command, dist, host='both', check=False, store=STORE):
 def run_doctor(args):
     try:
         print('Target project:', args.project or 'unspecified')
-        doctor(STORE, args.check, accounts.context(args))
-    except (KeyError, ValueError, TypeError, AttributeError) as error:
+        doctor(STORE, args.check, accounts.context(args), args.repo)
+    except (KeyError, ValueError, TypeError, AttributeError, OSError) as error:
         raise SystemExit(f'Cannot verify routing: {error}') from error
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     accounts.add_arguments(parser)
+    parser.add_argument('--repo', type=Path, default=Path.cwd())
     parser.add_argument('--check', action='store_true')
     run_doctor(parser.parse_args())

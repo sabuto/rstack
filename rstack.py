@@ -32,12 +32,12 @@ def export_pstack(destination):
 
 
 def prepare(plugin, host):
-    for filename in ['adapter.md', 'profiles.json', 'route.py', 'accounts.py']:
+    for filename in ['adapter.md', 'profiles.json', 'route.py', 'accounts.py', 'repository.py']:
         shutil.copy2(ROOT / filename, plugin)
     for filename in ['plugin.json', '.claude-plugin/plugin.json']:
         manifest = plugin / filename
         manifest.write_text(json.dumps({
-            'name': 'rstack', 'version': '0.3.0',
+            'name': 'rstack', 'version': '0.4.0',
             'author': {'name': 'sabuto'},
             'description': 'T3-aware workflows derived from Lauren Tan’s pstack',
         }, indent=2) + '\n')
@@ -113,6 +113,7 @@ def install_codex(home):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     accounts.add_arguments(parser)
+    parser.add_argument('--repo', type=Path, default=Path.cwd(), help='Target checkout for doctor')
     parser.add_argument('command', choices=['build', 'install-codex', 'setup', 'doctor', 'install', 'update', 'rollback', 'uninstall'])
     parser.add_argument('--host', choices=['claude', 'codex', 'both'], default='both')
     parser.add_argument('--check', action='store_true', help='Doctor: read T3 capabilities JSON on stdin')
