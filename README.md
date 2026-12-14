@@ -2,7 +2,24 @@
 
 Personal pstack distribution for T3 Code. The upstream Claude harness is pinned in `pstack.lock` at v0.15.51. The build retains Lauren Tan’s MIT licence in each generated tree. No generated skills, credentials or local provider settings belong in Git.
 
-## Build and try
+## Managed installation (v0.2.0)
+
+Use Python 3.10+, Git and tar on macOS or Linux, plus the Claude CLI for Claude. From this repository:
+
+```sh
+python3 rstack.py install
+python3 rstack.py doctor
+```
+
+Install builds both hosts by default. Add `--host claude` or `--host codex` at install time to select one. The local Claude marketplace is `rstack-local`; Codex discovers `~/.agents/skills/rstack-*` links. Each installed link matches the skill name; internal directories keep upstream names for relative references. Start a fresh session and try `/rstack:doctor` or `$rstack-doctor`.
+
+Run `python3 rstack.py setup` (or `/rstack:setup`) to choose economy, balanced, maximum or original-pstack and override provider/model pairs in `~/.config/rstack/settings.json`. Press Enter to retain a choice. `python3 route.py --show` displays effective settings. These profiles control T3 instructions, not standalone agent permissions. Doctor checks local registration by default. For model checks use `python3 rstack.py doctor --check < capabilities.local.json` with a complete T3 provider catalog. This validates advertised options, not authentication or agent execution.
+
+- `python3 rstack.py update` builds the current checkout, not a remote branch. Fetch and review source changes first.
+- `python3 rstack.py rollback` swaps the current and previous installations. It does not undo profile edits.
+- `python3 rstack.py uninstall` deactivates the installed hosts, retaining preferences and snapshots in `~/.local/share/rstack`. Reinstall to change hosts.
+
+## Build without installing
 
 Use Python 3.10+, Git and tar on macOS or Linux. Keep this checkout at a stable path. The first build clones `cursor/plugins` into `.upstream`; later builds export the pinned commit, ignoring working-tree edits.
 
@@ -13,7 +30,7 @@ claude plugin validate ./dist/claude
 claude --plugin-dir "$PWD/dist/claude"
 ```
 
-Try `/rstack:arena` in the Claude test session. This does not register a persistent Claude plugin in T3. For user-level Codex discovery run `python3 rstack.py install-codex` and start a new session. This links `rstack-*` skills under `~/.agents/skills` without overwriting existing names. Try `$rstack-arena`. To uninstall, remove only symlinks pointing to this checkout’s `dist/codex/skills` tree. Do not move the checkout while linked.
+Try `/rstack:arena` in the Claude test session. The legacy `install-codex` command links directly to the checkout. Do not mix these links with a managed install. If migrating, first remove only the links that point to your old `dist/codex/skills` tree.
 
 ## Routing
 

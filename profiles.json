@@ -7,6 +7,21 @@
     "astra": ["codex", "gpt-6.3-astra"]
   },
   "profiles": {
+    "economy": {
+      "feature": ["sonnet low"], "refactoring": ["sonnet low"], "bug-fix": ["sonnet low"],
+      "perf-issue": ["sonnet medium"], "hillclimb": ["sonnet medium"],
+      "judgment-and-prose": ["sonnet low"], "research": ["sonnet low"],
+      "arena": ["sonnet low", "astra low"], "interrogate": ["sonnet low", "astra low"],
+      "judge": ["sonnet low", "astra low"], "review": ["sonnet low", "astra low"], "swarm": ["sonnet low"]
+    },
+    "maximum": {
+      "feature": ["astra xhigh"], "refactoring": ["astra xhigh"], "bug-fix": ["astra xhigh"],
+      "perf-issue": ["astra xhigh"], "hillclimb": ["opus xhigh"],
+      "judgment-and-prose": ["opus xhigh"], "research": ["opus high"],
+      "arena": ["opus xhigh", "astra xhigh", "fable high"],
+      "interrogate": ["opus xhigh", "astra xhigh", "fable high"],
+      "judge": ["opus xhigh", "astra xhigh"], "review": ["opus xhigh", "astra xhigh"], "swarm": ["sonnet high"]
+    },
     "original-pstack": {
       "feature": ["opus medium"],
       "refactoring": ["opus medium"],

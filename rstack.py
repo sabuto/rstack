@@ -6,7 +6,8 @@ import shutil
 import subprocess
 import tempfile
 
-from route import targets
+from route import setup, targets
+from lifecycle import manage
 
 
 ROOT = Path(__file__).resolve().parent
@@ -35,7 +36,7 @@ def prepare(plugin, host):
     for filename in ['plugin.json', '.claude-plugin/plugin.json']:
         manifest = plugin / filename
         manifest.write_text(json.dumps({
-            'name': 'rstack', 'version': '0.1.0',
+            'name': 'rstack', 'version': '0.2.0',
             'author': {'name': 'sabuto'},
             'description': 'T3-aware workflows derived from Lauren Tan’s pstack',
         }, indent=2) + '\n')
@@ -45,12 +46,14 @@ def prepare(plugin, host):
         lines = path.read_text().splitlines()
         path.write_text('\n'.join('model: inherit' if line.startswith('model:') else line for line in lines) + '\n')
     skills = plugin / 'skills'
+    shutil.copytree(ROOT / 'skills', skills, dirs_exist_ok=True)
+    shutil.copy2(ROOT / 'lifecycle.py', plugin)
     setup = skills / 'setup-pstack' / 'SKILL.md'
     setup.write_text('''---
 name: setup-pstack
 description: Inspect rstack profiles and propose model routing changes without overwriting upstream rules.
 ---
-Review available providers against profiles.json. Show missing roles and models. Propose changes to the source profiles.json in the rstack repository, not generated files. Ask before editing or reinstalling.
+Read the sibling setup skill and follow its instructions. Do not edit upstream pstack rules.
 ''')
     for path in skills.glob('*/SKILL.md'):
         header, body = path.read_text().split('\n---\n', 1)
@@ -84,7 +87,7 @@ def build():
                 output.rename(staging / ('previous-' + host))
             (plugin / '.rstack-generated').touch()
             plugin.rename(output)
-        print('Built', len(list((source / 'skills').glob('*/SKILL.md'))), 'skills per host')
+        print('Built', len(list((output / 'skills').glob('*/SKILL.md'))), 'skills per host')
 
 
 def install_codex(home):
@@ -108,9 +111,17 @@ def install_codex(home):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
-    parser.add_argument('command', choices=['build', 'install-codex'])
+    parser.add_argument('command', choices=['build', 'install-codex', 'setup', 'doctor', 'install', 'update', 'rollback', 'uninstall'])
+    parser.add_argument('--host', choices=['claude', 'codex', 'both'], default='both')
+    parser.add_argument('--check', action='store_true', help='Doctor: read T3 capabilities JSON on stdin')
     args = parser.parse_args()
     if args.command == 'build':
         build()
-    else:
+    elif args.command == 'install-codex':
         install_codex(Path.home())
+    elif args.command == 'setup':
+        setup()
+    else:
+        if args.command in ('install', 'update'):
+            build()
+        manage(args.command, DIST, args.host, args.check)
