@@ -6,8 +6,9 @@ import shutil
 import subprocess
 import tempfile
 
+import accounts
 from route import setup, targets
-from lifecycle import manage
+from lifecycle import manage, run_doctor
 
 
 ROOT = Path(__file__).resolve().parent
@@ -31,12 +32,12 @@ def export_pstack(destination):
 
 
 def prepare(plugin, host):
-    for filename in ['adapter.md', 'profiles.json', 'route.py']:
+    for filename in ['adapter.md', 'profiles.json', 'route.py', 'accounts.py']:
         shutil.copy2(ROOT / filename, plugin)
     for filename in ['plugin.json', '.claude-plugin/plugin.json']:
         manifest = plugin / filename
         manifest.write_text(json.dumps({
-            'name': 'rstack', 'version': '0.2.0',
+            'name': 'rstack', 'version': '0.3.0',
             'author': {'name': 'sabuto'},
             'description': 'T3-aware workflows derived from Lauren Tan’s pstack',
         }, indent=2) + '\n')
@@ -111,11 +112,16 @@ def install_codex(home):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
+    accounts.add_arguments(parser)
     parser.add_argument('command', choices=['build', 'install-codex', 'setup', 'doctor', 'install', 'update', 'rollback', 'uninstall'])
     parser.add_argument('--host', choices=['claude', 'codex', 'both'], default='both')
     parser.add_argument('--check', action='store_true', help='Doctor: read T3 capabilities JSON on stdin')
     args = parser.parse_args()
-    if args.command == 'build':
+    if args.command != 'doctor' and (args.project or args.account or args.t3_default):
+        parser.error('Use route.py --setup --check for project configuration')
+    if args.command == 'doctor':
+        run_doctor(args)
+    elif args.command == 'build':
         build()
     elif args.command == 'install-codex':
         install_codex(Path.home())

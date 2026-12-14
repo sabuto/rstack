@@ -1,3 +1,4 @@
+import argparse
 import json
 import os
 from pathlib import Path
@@ -6,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 
+import accounts
 from route import load_config, targets
 
 
@@ -22,7 +24,7 @@ def skills(release):
     return {path.parent.name for path in release.glob('codex/skills/*/SKILL.md')}
 
 
-def doctor(store, check):
+def doctor(store, check, routing=None):
     config = load_config()
     profile = config['default']
     print('Profile:', profile)
@@ -49,7 +51,11 @@ def doctor(store, check):
         catalog = json.load(sys.stdin)
         for role in config['profiles'][profile]:
             try:
-                targets(config, profile, role, catalog)
+                seats = targets(config, profile, role, catalog, routing)
+                instances = [seat.get('providerInstanceId', catalog.get('inheritedProviderInstanceId')) for seat in seats]
+                providers = accounts.providers_by_id(catalog)
+                names = [f"{providers[item].get('displayName') or item} ({item})" for item in instances]
+                print(role + (' pool' if role in ('judge', 'review') else '') + ':', ', '.join(names))
             except (KeyError, ValueError, TypeError) as error:
                 problems.append(f'{role}: {error}')
     else:
@@ -162,5 +168,16 @@ def manage(command, dist, host='both', check=False, store=STORE):
     print(command, ', '.join(hosts), new or 'inactive; snapshots and preferences retained')
 
 
+def run_doctor(args):
+    try:
+        print('Target project:', args.project or 'unspecified')
+        doctor(STORE, args.check, accounts.context(args))
+    except (KeyError, ValueError, TypeError, AttributeError) as error:
+        raise SystemExit(f'Cannot verify routing: {error}') from error
+
+
 if __name__ == '__main__':
-    doctor(STORE, '--check' in sys.argv)
+    parser = argparse.ArgumentParser()
+    accounts.add_arguments(parser)
+    parser.add_argument('--check', action='store_true')
+    run_doctor(parser.parse_args())

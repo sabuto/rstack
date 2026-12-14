@@ -1,5 +1,6 @@
 {
   "default": "balanced",
+  "drivers": {"opus": "claudeAgent", "sonnet": "claudeAgent", "fable": "claudeAgent", "astra": "codex"},
   "models": {
     "opus": ["claudeAgent", "claude-opus-5-5"],
     "sonnet": ["claudeAgent", "claude-sonnet-5-5"],

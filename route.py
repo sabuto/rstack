@@ -3,6 +3,8 @@ import json
 import sys
 from pathlib import Path
 
+import accounts
+
 
 SETTINGS = Path.home() / '.config/rstack/settings.json'
 
@@ -48,26 +50,31 @@ def setup(settings=SETTINGS):
         settings.write_text(value)
 
 
-def targets(config, profile, role, capabilities=None):
+def targets(config, profile, role, capabilities=None, routing=None):
     seats = config['profiles'][profile][role]
-    providers = {} if capabilities is None else {
-        entry['providerInstanceId']: entry for entry in capabilities['providers']
-    }
+    providers = accounts.providers_by_id(capabilities) if capabilities is not None else {}
+    parent = (capabilities or {}).get('inheritedProviderInstanceId')
+    routing = routing or {'selected': {}, 'defaults': {}}
     result = []
     for seat in seats:
         if seat == 'inherit-parent':
-            if capabilities is not None and not capabilities.get('inheritedProviderInstanceId'):
-                raise ValueError('No local parent to inherit')
+            if capabilities is not None:
+                if parent not in providers:
+                    raise ValueError('No local parent to inherit')
+                driver = providers[parent]['driverKind']
+                accounts.validate_instance(providers, driver, parent)
+                if accounts.resolve(driver, parent, routing, providers, parent) != parent:
+                    raise ValueError('Parent conflicts with selected account; change the parent or profile')
             result.append({})
             continue
         alias, effort = seat.split()
         instance, model = config['models'][alias]
+        driver = config['drivers'][alias]
+        instance = accounts.resolve(driver, instance, routing, providers, parent)
         if capabilities is None:
             result.append({'providerInstanceId': instance, 'model': model, 'effort': effort})
             continue
-        provider = providers[instance]
-        if not provider.get('canRunChildTask'):
-            raise ValueError(f'{instance} cannot run child tasks')
+        provider = accounts.validate_instance(providers, driver, instance)
         if instance != capabilities.get('inheritedProviderInstanceId') and not provider.get('canRunCrossProviderChildTask'):
             raise ValueError(f'{instance} cannot run cross-provider tasks')
         catalog = {item['id']: item for item in provider['models']}
@@ -84,20 +91,38 @@ if __name__ == '__main__':
     parser.add_argument('role', nargs='?')
     parser.add_argument('--setup', action='store_true')
     parser.add_argument('--show', action='store_true')
+    accounts.add_arguments(parser)
+    parser.add_argument('--discover', action='store_true')
+    parser.add_argument('--bind', nargs=3, metavar=('DRIVER', 'ALIAS', 'INSTANCE'))
+    parser.add_argument('--clear', choices=accounts.DRIVERS)
     parser.add_argument('--profile')
     parser.add_argument('--check', action='store_true', help='Validate all seats against T3 capability JSON on stdin')
     args = parser.parse_args()
     try:
+        if args.discover:
+            for provider in json.load(sys.stdin)['providers']:
+                if provider['driverKind'] in accounts.DRIVERS:
+                    print(provider['driverKind'], provider['providerInstanceId'], provider.get('displayName'),
+                          'enabled' if provider.get('canRunChildTask') else 'unavailable')
+            sys.exit()
+        if args.bind or args.clear or (args.setup and args.account):
+            if not args.setup or not args.check:
+                parser.error('Account changes require --setup --check with T3 capabilities on stdin')
+            accounts.configure(args, json.load(sys.stdin))
+            sys.exit()
         if args.setup:
+            if args.project:
+                parser.error('Specify --account or --clear for project setup')
             setup()
             sys.exit()
         config = load_config()
         if args.show:
+            config['accounts'] = accounts.read_accounts()
             print(json.dumps(config, indent=2))
             sys.exit()
         if not args.role:
             parser.error('Specify a role')
         capabilities = json.load(sys.stdin) if args.check else None
-        print(json.dumps(targets(config, args.profile or config['default'], args.role, capabilities), indent=2))
-    except (KeyError, ValueError, TypeError) as error:
+        print(json.dumps(targets(config, args.profile or config['default'], args.role, capabilities, accounts.context(args)), indent=2))
+    except (KeyError, ValueError, TypeError, AttributeError) as error:
         parser.error(f'Cannot resolve routing: {error}. Check profile and available providers.')

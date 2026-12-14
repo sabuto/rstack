@@ -3,6 +3,8 @@ from pathlib import Path
 import tempfile
 import unittest
 from unittest.mock import patch
+from argparse import Namespace
+import accounts
 from lifecycle import manage
 from route import setup
 
@@ -37,6 +39,66 @@ class Routing(unittest.TestCase):
 
     def test_original(self):
         self.assertEqual(targets(self.config, 'original-pstack', 'arena')[-1], {})
+
+    def test_project_account_precedence(self):
+        catalog = self.capabilities
+        codex = catalog['providers'][1]
+        catalog['providers'].extend(dict(codex, providerInstanceId=name) for name in ['work-id', 'other-id'])
+        catalog['inheritedProviderInstanceId'] = 'other-id'
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / 'accounts.json'
+            args = Namespace(project='project-one', account=['codex=work'], t3_default='codex=codex',
+                             bind=['codex', 'work', 'work-id'], clear=None)
+            accounts.configure(args, catalog, path)
+            args.account = []
+            args.bind = ['codex', 'personal', 'codex']
+            accounts.configure(args, catalog, path)
+
+            def selected():
+                seats = targets(self.config, 'balanced', 'arena', catalog, accounts.context(args, path))
+                self.assertEqual(seats[0]['providerInstanceId'], 'claudeAgent')
+                return seats[1]['providerInstanceId']
+
+            self.assertEqual(selected(), 'work-id')
+            args.account = ['codex=personal']
+            self.assertEqual(selected(), 'codex')
+            args.account = []
+            self.assertEqual(selected(), 'work-id')
+            args.project = 'project-two'
+            self.assertEqual(selected(), 'codex')
+            args.t3_default = None
+            self.assertEqual(selected(), 'other-id')
+            catalog['inheritedProviderInstanceId'] = 'claudeAgent'
+            self.assertEqual(selected(), 'codex')
+            args.project = None
+            with self.assertRaises(ValueError):
+                selected()
+            args.project = 'project-one'
+            args.bind = None
+            args.clear = 'codex'
+            accounts.configure(args, catalog, path)
+            self.assertEqual(selected(), 'codex')
+
+    def test_no_fallback_on_bad_account(self):
+        self.capabilities['providers'].append(dict(self.capabilities['providers'][1],
+                                                   providerInstanceId='disabled', canRunChildTask=False))
+        for instance in ['missing', 'disabled', 'claudeAgent']:
+            with self.subTest(instance=instance), self.assertRaises(ValueError):
+                targets(self.config, 'balanced', 'feature', self.capabilities,
+                        {'selected': {'codex': instance}, 'defaults': {}})
+
+    def test_inheritance_cannot_escape_project(self):
+        self.capabilities['inheritedProviderInstanceId'] = 'codex'
+        self.config['profiles']['balanced']['test'] = ['inherit-parent']
+        with self.assertRaisesRegex(ValueError, 'Parent conflicts'):
+            targets(self.config, 'balanced', 'test', self.capabilities,
+                    {'selected': {'codex': 'other'}, 'defaults': {}})
+
+    def test_claude_parent_only_affects_claude(self):
+        self.capabilities['providers'].append(dict(self.capabilities['providers'][0], providerInstanceId='second'))
+        self.capabilities['inheritedProviderInstanceId'] = 'second'
+        seats = targets(self.config, 'balanced', 'arena', self.capabilities)
+        self.assertEqual([seat['providerInstanceId'] for seat in seats], ['second', 'codex'])
 
 
 class Installation(unittest.TestCase):
