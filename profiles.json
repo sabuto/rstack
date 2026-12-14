@@ -10,12 +10,12 @@
   },
   "profiles": {
     "everyday": {
-      "feature": ["astra medium"], "refactoring": ["opus medium"],
+      "feature": ["opus medium"], "refactoring": ["opus medium"],
       "bug-fix": ["sonnet low"], "complex-debugging": ["opus high"],
-      "perf-issue": ["astra medium"], "hillclimb": ["opus medium"],
+      "perf-issue": ["opus medium"], "hillclimb": ["opus medium"],
       "architecture": ["opus medium"], "judgment-and-prose": ["opus medium"],
       "research": ["haiku medium"], "documentation": ["sonnet low"],
-      "testing": ["sonnet medium"], "verification": ["astra medium"],
+      "testing": ["sonnet medium"], "verification": ["opus medium"],
       "review": ["opus medium", "astra medium"], "swarm": ["sonnet low"],
       "arena": ["opus medium", "astra medium"],
       "interrogate": ["opus medium", "astra medium"],
