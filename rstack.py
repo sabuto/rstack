@@ -4,11 +4,13 @@ import os
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import accounts
+import versions
 from route import setup, targets
-from lifecycle import manage, run_doctor
+from lifecycle import STORE, manage, run_doctor
 
 
 ROOT = Path(__file__).resolve().parent
@@ -31,13 +33,14 @@ def export_pstack(destination):
     return plugin
 
 
-def prepare(plugin, host):
+def prepare(plugin, host, info):
+    (plugin / versions.STAMP).write_text(json.dumps(info) + '\n')
     for filename in ['adapter.md', 'profiles.json', 'route.py', 'accounts.py', 'repository.py']:
         shutil.copy2(ROOT / filename, plugin)
     for filename in ['plugin.json', '.claude-plugin/plugin.json']:
         manifest = plugin / filename
         manifest.write_text(json.dumps({
-            'name': 'rstack', 'version': '0.4.0',
+            'name': 'rstack', 'version': info['version'],
             'author': {'name': 'sabuto'},
             'description': 'T3-aware workflows derived from Lauren Tan’s pstack',
         }, indent=2) + '\n')
@@ -66,6 +69,7 @@ Read the sibling setup skill and follow its instructions. Do not edit upstream p
 
 
 def build():
+    info = versions.source_info()
     config = json.loads((ROOT / 'profiles.json').read_text())
     if config['default'] not in config['profiles']:
         raise ValueError('Unknown default profile')
@@ -80,7 +84,7 @@ def build():
         for host in ['claude', 'codex']:
             plugin = staging / host
             shutil.copytree(source, plugin)
-            prepare(plugin, host)
+            prepare(plugin, host, info)
             output = DIST / host
             if output.exists():
                 if not (output / '.rstack-generated').is_file() or output.is_symlink():
@@ -110,17 +114,51 @@ def install_codex(home):
     print(f'Added {len(pending)} links under {directory}')
 
 
+def validate():
+    build()
+    subprocess.run([sys.executable, '-m', 'unittest'], cwd=ROOT, check=True)
+    if shutil.which('claude'):
+        subprocess.run(['claude', 'plugin', 'validate', str(DIST / 'claude')], cwd=ROOT, check=True)
+
+
+def update_revision(revision):
+    info = versions.source_info()
+    versions.require_revision(info, revision)
+    current = versions.installed_info(STORE / 'current')
+    if current and all(item == info for item in current.values()):
+        print('Already installed:', revision)
+        return
+    validate()
+    versions.require_revision(versions.source_info(), revision)
+    for host in ('codex', 'claude'):
+        if json.loads((DIST / host / versions.STAMP).read_text()) != info:
+            raise ValueError('Build revision changed during validation')
+    manage('update', DIST)
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser()
     accounts.add_arguments(parser)
     parser.add_argument('--repo', type=Path, default=Path.cwd(), help='Target checkout for doctor')
-    parser.add_argument('command', choices=['build', 'install-codex', 'setup', 'doctor', 'install', 'update', 'rollback', 'uninstall'])
+    parser.add_argument('command', choices=['build', 'validate', 'version', 'install-codex', 'setup', 'doctor', 'install', 'update', 'rollback', 'uninstall'])
+    parser.add_argument('--remote', action='store_true', help='Version: compare with origin without fetching')
+    parser.add_argument('--revision', help='Update: require this clean HEAD SHA and validate before installing')
     parser.add_argument('--host', choices=['claude', 'codex', 'both'], default='both')
     parser.add_argument('--check', action='store_true', help='Doctor: read T3 capabilities JSON on stdin')
     args = parser.parse_args()
+    if args.remote and args.command != 'version':
+        parser.error('--remote requires version')
+    if args.revision is not None and args.command != 'update':
+        parser.error('--revision requires update')
     if args.command != 'doctor' and (args.project or args.account or args.t3_default):
         parser.error('Use route.py --setup --check for project configuration')
-    if args.command == 'doctor':
+    if args.command == 'version':
+        print(json.dumps(versions.report(STORE, args.remote), indent=2))
+    elif args.command == 'validate':
+        validate()
+    elif args.command == 'update' and args.revision is not None:
+        update_revision(args.revision)
+    elif args.command == 'doctor':
         run_doctor(args)
     elif args.command == 'build':
         build()

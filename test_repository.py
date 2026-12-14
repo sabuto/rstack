@@ -21,6 +21,10 @@ class RepositoryRouting(unittest.TestCase):
         (self.root / '.git').mkdir()
         self.path = self.root / '.rstack.yaml'
         self.config = json.loads((ROOT / 'profiles.json').read_text())
+        # Pin roles under test so editing shipped model preferences cannot break routing tests.
+        self.config['profiles']['everyday'].update({
+            'feature': ['astra medium'], 'research': ['haiku medium'], 'bug-fix': ['sonnet low'],
+            'complex-debugging': ['opus high']})
 
     def preferences(self, extra=''):
         self.path.write_text('version: 1\nprofile: everyday\n' + extra)

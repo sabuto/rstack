@@ -44,6 +44,20 @@ python3 lifecycle.py --repo /path/to/checkout --project PROJECT_ID
 
 Profile priority: explicit `--profile`, repository, machine, shipped default. Per-role effort overrides take priority over `effort.default` and profile values; use the role names in `--status` or aliases `implementation` and `complex_debugging`. A repository-selected Maximum profile is capped at High unless explicitly requested. Repository effort values and automatic ceilings are low, medium or high. The agent honours the lower of the configured concurrency and profile limit (Economy 2, Everyday 3, others 4). Different checkouts can share this file without sharing account settings.
 
+## Releasing and updating (v0.5.0)
+
+The version lives in `VERSION`; the installed copy also records the Git commit it was built from. Skills: `version`, `update`, `release`, `rollback` (`/rstack:*` in Claude, `$rstack-*` in Codex).
+
+```sh
+python3 rstack.py version --remote      # source, installed and origin versions; reads refs only
+python3 rstack.py validate              # build, unit tests, claude plugin validate
+python3 rstack.py update --revision FULL_SHA   # requires a clean checkout at that commit; validates first
+```
+
+Release: edit, write the new number to `VERSION`, `validate`, commit, tag `vX.Y.Z`, `git push --atomic origin main vX.Y.Z`. Deploy on each machine: `git pull --ff-only`, then `update --revision $(git rev-parse HEAD)`. Updates are never automatic. GitHub Actions runs the unit tests on every push.
+
+A scheduled morning check may run `version --remote` and `git fetch`, and report whether an update is available. It must not merge or install.
+
 ## Managed installation
 
 Use Python 3.10+, Git and tar on macOS or Linux, plus the Claude CLI for Claude. From this repository:

@@ -108,7 +108,7 @@ class Installation(unittest.TestCase):
             manage('install', DIST, 'codex', store=store)
             original = (store / 'current').resolve()
             links = list((Path(folder) / '.agents/skills').iterdir())
-            self.assertEqual(len(links), 66)
+            self.assertEqual(len(links), 70)
             for link in links:
                 self.assertIn('name: ' + link.name + '\n', (link / 'SKILL.md').read_text())
             manage('update', DIST, store=store)
@@ -146,7 +146,7 @@ class Installation(unittest.TestCase):
             plugin = DIST / host
             self.assertIn('Lauren Tan', (plugin / 'LICENSE').read_text())
             skills = list(plugin.glob('skills/*/SKILL.md'))
-            self.assertEqual(len(skills), 66)
+            self.assertEqual(len(skills), 70)
             for skill in skills:
                 self.assertIn('../../adapter.md', skill.read_text())
 
@@ -163,5 +163,5 @@ class Installation(unittest.TestCase):
             conflict.unlink()
             install_codex(home)
             install_codex(home)
-            self.assertEqual(len(list(directory.iterdir())), 66)
+            self.assertEqual(len(list(directory.iterdir())), 70)
             self.assertTrue((directory / 'rstack-arena/SKILL.md').is_file())
