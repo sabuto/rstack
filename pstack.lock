@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/cursor/plugins.git",
+  "commit": "e8c120c934bfba4e95da2644a9fa573181c92bff",
+  "version": "0.15.51",
+  "source": "harness/pstack/claude-code"
+}

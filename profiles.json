@@ -1,0 +1,37 @@
+{
+  "default": "balanced",
+  "models": {
+    "opus": ["claudeAgent", "claude-opus-5-5"],
+    "sonnet": ["claudeAgent", "claude-sonnet-5-5"],
+    "fable": ["claudeAgent", "claude-fable-5-2"],
+    "astra": ["codex", "gpt-6.3-astra"]
+  },
+  "profiles": {
+    "original-pstack": {
+      "feature": ["opus medium"],
+      "refactoring": ["opus medium"],
+      "bug-fix": ["opus medium"],
+      "perf-issue": ["opus medium"],
+      "hillclimb": ["opus medium"],
+      "judgment-and-prose": ["opus medium"],
+      "arena": ["fable low", "opus low", "inherit-parent"],
+      "interrogate": ["fable low", "opus low", "inherit-parent"],
+      "judge": ["opus low", "inherit-parent"],
+      "swarm": ["opus low"]
+    },
+    "balanced": {
+      "feature": ["astra high"],
+      "refactoring": ["astra high"],
+      "bug-fix": ["astra high"],
+      "perf-issue": ["astra high"],
+      "hillclimb": ["opus medium"],
+      "judgment-and-prose": ["opus medium"],
+      "arena": ["opus high", "astra high"],
+      "interrogate": ["opus high", "astra high"],
+      "judge": ["opus high", "astra high"],
+      "swarm": ["sonnet medium"],
+      "research": ["sonnet medium"],
+      "review": ["opus high", "astra high"]
+    }
+  }
+}
