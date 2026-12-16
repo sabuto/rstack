@@ -44,8 +44,7 @@ class Routing(unittest.TestCase):
 
     def test_everyday_review_pool_includes_neon(self):
         pool = self.config['profiles']['everyday']['review']
-        self.assertEqual(pool[-1], 'neon medium')
-        self.assertEqual(len(pool), 3)
+        self.assertEqual(pool, ['opus medium', 'neon medium', 'astra medium'])
 
     def test_everyday_cross_model_roles_use_neon_not_astra(self):
         profile = self.config['profiles']['everyday']
