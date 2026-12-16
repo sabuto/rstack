@@ -42,6 +42,11 @@ class Routing(unittest.TestCase):
         with self.assertRaises(ValueError):
             targets(config, 'everyday', 'feature', self.capabilities)
 
+    def test_everyday_review_pool_includes_neon(self):
+        pool = self.config['profiles']['everyday']['review']
+        self.assertEqual(pool[-1], 'neon medium')
+        self.assertEqual(len(pool), 3)
+
     def test_disabled(self):
         self.capabilities['providers'][1]['canRunChildTask'] = False
         with self.assertRaises(ValueError):

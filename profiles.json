@@ -17,7 +17,7 @@
       "architecture": ["opus medium"], "judgment-and-prose": ["opus medium"],
       "research": ["haiku medium"], "documentation": ["sonnet low"],
       "testing": ["opus medium"], "verification": ["opus medium"],
-      "review": ["opus medium", "astra medium"], "swarm": ["sonnet low"],
+      "review": ["opus medium", "astra medium", "neon medium"], "swarm": ["sonnet low"],
       "arena": ["opus medium", "astra medium"],
       "interrogate": ["opus medium", "astra medium"],
       "judge": ["opus medium", "astra medium"]
