@@ -47,6 +47,11 @@ class Routing(unittest.TestCase):
         self.assertEqual(pool[-1], 'neon medium')
         self.assertEqual(len(pool), 3)
 
+    def test_everyday_cross_model_roles_use_neon_not_astra(self):
+        profile = self.config['profiles']['everyday']
+        for role in ('arena', 'interrogate', 'judge'):
+            self.assertEqual(profile[role], ['opus medium', 'neon medium'])
+
     def test_disabled(self):
         self.capabilities['providers'][1]['canRunChildTask'] = False
         with self.assertRaises(ValueError):
