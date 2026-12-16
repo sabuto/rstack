@@ -1,21 +1,22 @@
 {
   "default": "balanced",
-  "drivers": {"opus": "claudeAgent", "sonnet": "claudeAgent", "haiku": "claudeAgent", "fable": "claudeAgent", "astra": "codex"},
+  "drivers": {"opus": "claudeAgent", "sonnet": "claudeAgent", "haiku": "claudeAgent", "fable": "claudeAgent", "astra": "codex", "neon": "antigravity"},
   "models": {
     "opus": ["claudeAgent", "claude-opus-5-5"],
     "sonnet": ["claudeAgent", "claude-sonnet-5-5"],
     "haiku": ["claudeAgent", "claude-haiku-5-5"],
     "fable": ["claudeAgent", "claude-fable-5-2"],
-    "astra": ["codex", "gpt-6.3-astra"]
+    "astra": ["codex", "gpt-6.3-astra"],
+    "neon": ["antigravity", "gemini-4-neon"]
   },
   "profiles": {
     "everyday": {
-      "feature": ["opus medium"], "refactoring": ["opus medium"],
+      "feature": ["neon medium"], "refactoring": ["opus medium"],
       "bug-fix": ["sonnet low"], "complex-debugging": ["opus high"],
-      "perf-issue": ["opus medium"], "hillclimb": ["opus medium"],
+      "perf-issue": ["neon medium"], "hillclimb": ["neon medium"],
       "architecture": ["opus medium"], "judgment-and-prose": ["opus medium"],
       "research": ["haiku medium"], "documentation": ["sonnet low"],
-      "testing": ["sonnet medium"], "verification": ["opus medium"],
+      "testing": ["opus medium"], "verification": ["opus medium"],
       "review": ["opus medium", "astra medium"], "swarm": ["sonnet low"],
       "arena": ["opus medium", "astra medium"],
       "interrogate": ["opus medium", "astra medium"],

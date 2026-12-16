@@ -80,7 +80,7 @@ def targets(config, profile, role, capabilities=None, routing=None):
             raise ValueError(f'{instance} cannot run cross-provider tasks')
         catalog = {item['id']: item for item in provider['models']}
         options = {item['id']: item['values'] for item in catalog[model]['options']}
-        key = {'codex': 'reasoningEffort', 'claudeAgent': 'effort'}[provider['driverKind']]
+        key = {'codex': 'reasoningEffort', 'claudeAgent': 'effort', 'antigravity': 'thought_level'}[provider['driverKind']]
         if effort not in options[key]:
             raise ValueError(f'{model} does not offer {effort}')
         result.append({'providerInstanceId': instance, 'model': model, 'options': {key: effort}})

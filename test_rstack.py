@@ -28,6 +28,20 @@ class Routing(unittest.TestCase):
         seats = targets(self.config, 'balanced', 'arena', self.capabilities)
         self.assertEqual([seat['options'] for seat in seats], [{'effort': 'high'}, {'reasoningEffort': 'high'}])
 
+    def test_antigravity_thought_level(self):
+        self.capabilities['providers'].append({
+            'providerInstanceId': 'antigravity', 'driverKind': 'antigravity',
+            'canRunChildTask': True, 'canRunCrossProviderChildTask': True,
+            'models': [{'id': 'gemini-4-neon', 'options': [{'id': 'thought_level', 'values': ['low', 'medium', 'high']}]}]})
+        config = json.loads(json.dumps(self.config))
+        config['profiles']['everyday']['feature'] = ['neon medium']
+        self.assertEqual(targets(config, 'everyday', 'feature', self.capabilities),
+                         [{'providerInstanceId': 'antigravity', 'model': 'gemini-4-neon',
+                           'options': {'thought_level': 'medium'}}])
+        config['profiles']['everyday']['feature'] = ['neon xhigh']
+        with self.assertRaises(ValueError):
+            targets(config, 'everyday', 'feature', self.capabilities)
+
     def test_disabled(self):
         self.capabilities['providers'][1]['canRunChildTask'] = False
         with self.assertRaises(ValueError):
