@@ -2,6 +2,10 @@
 
 Personal pstack distribution for T3 Code. The upstream Claude harness is pinned in `pstack.lock` at v0.15.51. The build retains Lauren Tan’s MIT licence in each generated tree. No generated skills, credentials or local provider settings belong in Git.
 
+## Skills from tstack (v0.6.0)
+
+`catch-up` and `leaving-pr-comments` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, licence kept in each skill folder), at commits `2b470e9` and `680a65b`. `catch-up` triggers on "catch up" or "catch me up". It decides whether an old thread's work should be dropped (closes its own PRs, notifies, cleans up, settles the thread) or continued (rebases with `--force-with-lease` and gives a plain summary). `ketchup` is different: a read-only recap of the current chat, run only by `/ketchup`. The only change from upstream is a relative link to `leaving-pr-comments`; its Codex `agents/openai.yaml` is omitted because rstack renames Codex skills.
+
 ## Repository profiles (v0.4.0)
 
 Existing checkouts keep their machine profile. To opt in, ask `/rstack:setup` or `$rstack-setup` in the target checkout. Preview a starter policy with `python3 route.py --repo /path/to/checkout --template` from the rstack distribution. It prints a suggestion only. A unique `verify-*` skill in `.claude/skills`, `.agents/skills` or `.codex/skills` is suggested as required. Review it before adding `.rstack.yaml` at the Git root.
