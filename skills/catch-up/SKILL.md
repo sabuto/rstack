@@ -11,12 +11,13 @@ clear it out if the work is no longer needed.
 A "catch up" request authorizes closing this thread's own PRs/issues, posting
 the teammate handoff comment, rebasing with `--force-with-lease`, cleaning up
 task-started resources, and settling on Drop. Never merge or close a teammate's
-PR. Use [leaving-pr-comments](../leaving-pr-comments/SKILL.md) for every GitHub comment.
+PR. Use [leaving-pr-comments](../leaving-pr-comments/SKILL.md) for every GitHub
+or Forgejo comment.
 
 ## 1. Check if the work is still needed
 
-Fetch latest `origin` and verify against live GitHub and the current default
-branch:
+Fetch latest `origin` and verify against live GitHub or Forgejo and the current
+default branch:
 
 - Was our PR already merged or closed?
 - Does the problem still exist on the default branch (not fixed, removed, or

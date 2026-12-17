@@ -1,12 +1,12 @@
 ---
 name: leaving-pr-comments
-description: Use whenever leaving comments on GitHub.
+description: Use whenever leaving comments on GitHub or Forgejo.
 ---
 
 # Leaving PR Comments
 
-Prefix every agent-authored comment left on the user's behalf with this GitHub
-note callout:
+Prefix every agent-authored comment left on the user's behalf on GitHub or
+Forgejo with this note callout:
 
 ```md
 > [!NOTE]
@@ -16,10 +16,10 @@ Actual comment starts here.
 ```
 
 Use the human-readable name of the model that wrote the comment, as reported by
-the harness, runtime info, or model catalog, and the user's name or GitHub
-login. Treat models reported by the harness as public by default; do not omit or
-replace a known model name because it is newer than your training cutoff or
-unfamiliar.
+the harness, runtime info, or model catalog, and the user's name or their
+GitHub or Forgejo login. Treat models reported by the harness as public by
+default; do not omit or replace a known model name because it is newer than
+your training cutoff or unfamiliar.
 
 Use the harness name alone only when the harness does not expose a model name.
 Do not guess or substitute another model's name.
@@ -44,5 +44,6 @@ Write the comment itself in a direct style:
 - Distinguish verified facts from judgment.
 
 Preview the final Markdown before posting so quoting and blank lines render as
-shown. After posting, verify that GitHub returned the comment or review URL.
-Resolve a review thread only after its response was posted successfully.
+shown. After posting, verify that GitHub or Forgejo returned the comment or
+review URL. Resolve a review thread only after its response was posted
+successfully.

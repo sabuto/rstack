@@ -4,7 +4,7 @@ Personal pstack distribution for T3 Code. The upstream Claude harness is pinned 
 
 ## Skills from tstack (v0.6.0)
 
-`catch-up` and `leaving-pr-comments` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, licence kept in each skill folder), at commits `2b470e9` and `680a65b`. `catch-up` triggers on "catch up" or "catch me up". It decides whether an old thread's work should be dropped (closes its own PRs, notifies, cleans up, settles the thread) or continued (rebases with `--force-with-lease` and gives a plain summary). `ketchup` is different: a read-only recap of the current chat, run only by `/ketchup`. The only change from upstream is a relative link to `leaving-pr-comments`; its Codex `agents/openai.yaml` is omitted because rstack renames Codex skills.
+`catch-up` and `leaving-pr-comments` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, licence kept in each skill folder), at commits `2b470e9` and `680a65b`. `catch-up` triggers on "catch up" or "catch me up". It decides whether an old thread's work should be dropped (closes its own PRs, notifies, cleans up, settles the thread) or continued (rebases with `--force-with-lease` and gives a plain summary). `ketchup` is different: a read-only recap of the current chat, run only by `/ketchup`. Changes from upstream: a relative link to `leaving-pr-comments`, and both skills cover Forgejo as well as GitHub (v0.6.1); its Codex `agents/openai.yaml` is omitted because rstack renames Codex skills.
 
 ## Repository profiles (v0.4.0)
 
