@@ -2,6 +2,10 @@
 
 Personal pstack distribution for T3 Code. The upstream Claude harness is pinned in `pstack.lock` at v0.15.51. The build retains Lauren Tan’s MIT licence in each generated tree. No generated skills, credentials or local provider settings belong in Git.
 
+## GitHub and Forgejo PR workflows from tstack (v0.7.0)
+
+`babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`, `modernize`, `sol-loop` and `takeover` come from tstack at `b4260d8` (MIT, licence in each skill folder). They work on GitHub through `gh` and on Forgejo through `fj` (forgejo-cli). A PR is on Forgejo when its URL or the checkout's `origin` remote points at a host `fj` is logged in to. `babysit-pr/scripts/pr-wait` watches either forge. On Forgejo it reads the REST API with fj's saved token (or `FORGEJO_TOKEN`): commit statuses as checks, branch protection patterns as required checks, BEHIND from a compare, and DIRTY after two unmergeable polls on one head. Forgejo cannot resolve review threads through its API, so the skills ask the user to resolve them. `council` seats one vendor each from the `review` role, and saying "sol loop" asks for GPT Sol explicitly. Install `fj` and run `fj auth login` on each machine that works on Forgejo repositories.
+
 ## Skills from tstack (v0.6.0)
 
 `catch-up` and `leaving-pr-comments` come from Theo Browne's [tstack](https://github.com/t3dotgg/tstack) (MIT, licence kept in each skill folder), at commits `2b470e9` and `680a65b`. `catch-up` triggers on "catch up" or "catch me up". It decides whether an old thread's work should be dropped (closes its own PRs, notifies, cleans up, settles the thread) or continued (rebases with `--force-with-lease` and gives a plain summary). `ketchup` is different: a read-only recap of the current chat, run only by `/ketchup`. Changes from upstream: a relative link to `leaving-pr-comments`, and both skills cover Forgejo as well as GitHub (v0.6.1); its Codex `agents/openai.yaml` is omitted because rstack renames Codex skills.
