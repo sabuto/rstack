@@ -44,12 +44,12 @@ class Routing(unittest.TestCase):
 
     def test_everyday_review_pool_includes_neon(self):
         pool = self.config['profiles']['everyday']['review']
-        self.assertEqual(pool, ['opus high', 'neon medium', 'astra medium'])
+        self.assertEqual(pool, ['opus56 high', 'neon medium', 'astra medium'])
 
     def test_everyday_cross_model_roles_use_neon_not_astra(self):
         profile = self.config['profiles']['everyday']
         for role in ('arena', 'interrogate', 'judge'):
-            self.assertEqual(profile[role], ['opus medium', 'neon medium'])
+            self.assertEqual(profile[role], ['opus56 medium', 'neon medium'])
 
     def test_disabled(self):
         self.capabilities['providers'][1]['canRunChildTask'] = False

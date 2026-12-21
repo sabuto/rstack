@@ -88,8 +88,8 @@ class RepositoryRouting(unittest.TestCase):
             self.assertTrue(result['policy']['required_before_completion'])
             self.assertEqual([seat['effort'] for seat in result['roles']['arena']], ['medium', 'medium'])
             for role, model, effort in [('research', 'claude-haiku-5-5', 'medium'),
-                                        ('complex-debugging', 'claude-opus-5-5', 'high'),
-                                        ('refactoring', 'claude-opus-5-5', 'medium')]:
+                                        ('complex-debugging', 'claude-opus-5-6', 'high'),
+                                        ('refactoring', 'claude-opus-5-6', 'medium')]:
                 self.assertEqual(result['roles'][role], [
                     {'providerInstanceId': 'claudeAgent', 'model': model, 'effort': effort}])
             self.assertEqual(result['roles']['feature'][0]['effort'], 'medium')

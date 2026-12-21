@@ -1,8 +1,9 @@
 {
   "default": "everyday",
-  "drivers": {"opus": "claudeAgent", "sonnet": "claudeAgent", "haiku": "claudeAgent", "fable": "claudeAgent", "astra": "codex", "neon": "antigravity"},
+  "drivers": {"opus": "claudeAgent", "opus56": "claudeAgent", "sonnet": "claudeAgent", "haiku": "claudeAgent", "fable": "claudeAgent", "astra": "codex", "neon": "antigravity"},
   "models": {
     "opus": ["claudeAgent", "claude-opus-5-5"],
+    "opus56": ["claudeAgent", "claude-opus-5-6"],
     "sonnet": ["claudeAgent", "claude-sonnet-5-5"],
     "haiku": ["claudeAgent", "claude-haiku-5-5"],
     "fable": ["claudeAgent", "claude-fable-5-2"],
@@ -11,16 +12,16 @@
   },
   "profiles": {
     "everyday": {
-      "feature": ["neon medium"], "refactoring": ["opus medium"],
-      "bug-fix": ["sonnet low"], "complex-debugging": ["opus high"],
+      "feature": ["neon medium"], "refactoring": ["opus56 medium"],
+      "bug-fix": ["sonnet low"], "complex-debugging": ["opus56 high"],
       "perf-issue": ["neon medium"], "hillclimb": ["neon medium"],
-      "architecture": ["opus medium"], "judgment-and-prose": ["opus medium"],
+      "architecture": ["opus56 medium"], "judgment-and-prose": ["opus56 medium"],
       "research": ["haiku medium"], "documentation": ["sonnet low"],
-      "testing": ["opus medium"], "verification": ["opus medium"],
-      "review": ["opus high", "neon medium", "astra medium"], "swarm": ["sonnet low"],
-      "arena": ["opus medium", "neon medium"],
-      "interrogate": ["opus medium", "neon medium"],
-      "judge": ["opus medium", "neon medium"]
+      "testing": ["opus56 medium"], "verification": ["opus56 medium"],
+      "review": ["opus56 high", "neon medium", "astra medium"], "swarm": ["sonnet low"],
+      "arena": ["opus56 medium", "neon medium"],
+      "interrogate": ["opus56 medium", "neon medium"],
+      "judge": ["opus56 medium", "neon medium"]
     },
     "economy": {
       "feature": ["sonnet low"], "refactoring": ["sonnet low"], "bug-fix": ["sonnet low"],
