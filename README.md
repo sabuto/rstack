@@ -120,7 +120,7 @@ To pass a native default add `--t3-default codex=INSTANCE`. To override once add
 
 ### Model profiles
 
-Edit `profiles.json` then rebuild. `balanced` is the default; `original-pstack` reproduces the nine role lines from free-vm (feature and refactoring are separate keys). Model aliases identify provider instances, not credentials. A different machine may need different IDs. A request in the current chat can override a profile. No automatic switch to a different provider.
+Edit `profiles.json` then rebuild. `everyday` is the default; `original-pstack` reproduces the nine role lines from free-vm (feature and refactoring are separate keys). Model aliases identify provider instances, not credentials. A different machine may need different IDs. A request in the current chat can override a profile. No automatic switch to a different provider.
 
 ```sh
 python3 route.py arena

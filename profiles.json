@@ -1,5 +1,5 @@
 {
-  "default": "balanced",
+  "default": "everyday",
   "drivers": {"opus": "claudeAgent", "sonnet": "claudeAgent", "haiku": "claudeAgent", "fable": "claudeAgent", "astra": "codex", "neon": "antigravity"},
   "models": {
     "opus": ["claudeAgent", "claude-opus-5-5"],

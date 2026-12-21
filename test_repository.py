@@ -21,7 +21,8 @@ class RepositoryRouting(unittest.TestCase):
         (self.root / '.git').mkdir()
         self.path = self.root / '.rstack.yaml'
         self.config = json.loads((ROOT / 'profiles.json').read_text())
-        # Pin roles under test so editing shipped model preferences cannot break routing tests.
+        # Pin the default and roles under test so editing shipped preferences cannot break routing tests.
+        self.config['default'] = 'balanced'
         self.config['profiles']['everyday'].update({
             'feature': ['astra medium'], 'research': ['haiku medium'], 'bug-fix': ['sonnet low'],
             'complex-debugging': ['opus high']})
