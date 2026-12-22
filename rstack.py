@@ -17,23 +17,65 @@ ROOT = Path(__file__).resolve().parent
 SOURCE = ROOT / '.upstream'
 DIST = ROOT / 'dist'
 LOCK = json.loads((ROOT / 'pstack.lock').read_text())
+MATT_SOURCE = ROOT / '.upstream-matt'
+MATT_LOCK = json.loads((ROOT / 'mattpocock.lock').read_text())
+EXPLICIT_POLICY = 'policy:\n  allow_implicit_invocation: false\n'
 
 
-def export_pstack(destination):
-    if not SOURCE.exists():
-        subprocess.run(['git', 'clone', '--no-checkout', LOCK['repo'], SOURCE], check=True)
-    archive = ['git', '-C', SOURCE, 'archive', LOCK['commit'], LOCK['source']]
+def export(lock, cache, paths, destination):
+    if not cache.exists():
+        subprocess.run(['git', 'clone', '--no-checkout', lock['repo'], cache], check=True)
+    archive = ['git', '-C', cache, 'archive', lock['commit'], *paths]
     with tempfile.TemporaryFile() as stream:
         subprocess.run(archive, stdout=stream, check=True)
         stream.seek(0)
         subprocess.run(['tar', '-xf', '-', '-C', destination], stdin=stream, check=True)
-    plugin = destination / LOCK['source']
-    if json.loads((plugin / 'plugin.json').read_text())['version'] != LOCK['version']:
+
+
+def check_version(manifest, lock):
+    if json.loads(manifest.read_text())['version'] != lock['version']:
         raise ValueError('Pinned version mismatch')
+
+
+def export_pstack(destination):
+    export(LOCK, SOURCE, [LOCK['source']], destination)
+    plugin = destination / LOCK['source']
+    check_version(plugin / 'plugin.json', LOCK)
     return plugin
 
 
-def prepare(plugin, host, info):
+def export_matt(destination):
+    destination.mkdir()
+    export(MATT_LOCK, MATT_SOURCE, [MATT_LOCK['source'], 'LICENSE', '.claude-plugin/plugin.json'], destination)
+    check_version(destination / '.claude-plugin/plugin.json', MATT_LOCK)
+    return destination
+
+
+def add_matt(source, skills):
+    names = set()
+    for item in MATT_LOCK['skills']:
+        original = Path(item).name
+        name = MATT_LOCK['rename'].get(original, original)
+        target = skills / name
+        if (target / 'SKILL.md').exists():
+            raise ValueError(f'Skill name already taken: {name}')
+        shutil.copytree(source / MATT_LOCK['source'] / item, target, dirs_exist_ok=True)
+        shutil.copy2(source / 'LICENSE', target)
+        path = target / 'SKILL.md'
+        header, body = path.read_text().split('\n---\n', 1)
+        header = header.replace(f'\nname: {original}', f'\nname: {name}', 1)
+        if original in MATT_LOCK['explicit_only']:
+            header += '\ndisable-model-invocation: true'
+            policy = target / 'agents/openai.yaml'
+            if 'policy:' in policy.read_text():
+                raise ValueError(f'Unexpected Codex policy: {name}')
+            policy.write_text(policy.read_text().rstrip() + '\n' + EXPLICIT_POLICY)
+        path.write_text(header + '\n---\n' + body)
+        names.add(name)
+    return names
+
+
+def prepare(plugin, host, info, matt):
     (plugin / versions.STAMP).write_text(json.dumps(info) + '\n')
     for filename in ['adapter.md', 'profiles.json', 'route.py', 'accounts.py', 'repository.py']:
         shutil.copy2(ROOT / filename, plugin)
@@ -42,7 +84,7 @@ def prepare(plugin, host, info):
         manifest.write_text(json.dumps({
             'name': 'rstack', 'version': info['version'],
             'author': {'name': 'sabuto'},
-            'description': 'T3-aware workflows derived from Lauren Tan’s pstack',
+            'description': 'T3-aware workflows derived from Lauren Tan’s pstack, with planning skills from Matt Pocock',
         }, indent=2) + '\n')
     for path in (plugin / 'docs').rglob('*.md'):
         path.write_text(path.read_text().replace('pstack:', 'rstack:'))
@@ -51,6 +93,7 @@ def prepare(plugin, host, info):
         path.write_text('\n'.join('model: inherit' if line.startswith('model:') else line for line in lines) + '\n')
     skills = plugin / 'skills'
     shutil.copytree(ROOT / 'skills', skills, dirs_exist_ok=True)
+    matt_names = add_matt(matt, skills)
     shutil.copy2(ROOT / 'lifecycle.py', plugin)
     setup = skills / 'setup-pstack' / 'SKILL.md'
     setup.write_text('''---
@@ -65,6 +108,8 @@ Read the sibling setup skill and follow its instructions. Do not edit upstream p
             header = header.replace('\nname: ', '\nname: rstack-', 1)
         body = '\n'.join(line for line in body.splitlines() if not line.startswith('In Claude Code, read [the Claude Code adapter]'))
         directive = 'First read [rstack dispatch](../../adapter.md). Its routing rules replace tool and model instructions below. Resolve symlinks before following relative paths.'
+        if path.parent.name in matt_names:
+            directive += ' Follow its Matt Pocock skills section.'
         path.write_text(header + '\n---\n\n' + directive + '\n\n' + body.replace('pstack:', 'rstack:').strip() + '\n')
 
 
@@ -81,10 +126,11 @@ def build():
     with tempfile.TemporaryDirectory(dir=DIST) as folder:
         staging = Path(folder)
         source = export_pstack(staging)
+        matt = export_matt(staging / 'matt')
         for host in ['claude', 'codex']:
             plugin = staging / host
             shutil.copytree(source, plugin)
-            prepare(plugin, host, info)
+            prepare(plugin, host, info, matt)
             output = DIST / host
             if output.exists():
                 if not (output / '.rstack-generated').is_file() or output.is_symlink():

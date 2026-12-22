@@ -2,6 +2,18 @@
 
 Personal pstack distribution for T3 Code. The upstream Claude harness is pinned in `pstack.lock` at v0.15.51. The build retains Lauren Tan’s MIT licence in each generated tree. No generated skills, credentials or local provider settings belong in Git.
 
+## Planning and build skills from Matt Pocock (v0.8.0)
+
+These come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, licence in each generated skill folder), pinned in `mattpocock.lock` at v1.3.2. They sit beside pstack, which is unchanged: use `/rstack:poteto-mode` and the other pstack commands whenever you want them.
+
+1. Once per repository: `/rstack:setup-matt-pocock-skills` records the issue tracker, labels and docs layout in `docs/agents/`.
+2. Plan: `/rstack:grill-with-docs`, then `/rstack:to-spec`, then `/rstack:to-tickets`.
+3. Build: `/rstack:implement` for one ticket, or `/rstack:implement-spec` for the whole spec.
+
+`/rstack:triage` sorts incoming issues, `/rstack:wayfinder` plans work too big for one session, and `/rstack:improve-codebase-architecture` looks for refactors. `grilling`, `domain-modeling` and `codebase-design` can also start on their own when a request fits.
+
+`matt-tdd`, `code-review`, `research` and `prototype` are included because the skills above call them. They never start on their own. `matt-tdd` is renamed because pstack has its own `tdd`. The build stops if any other name clashes. Rules for running these skills under T3 are in `adapter.md`; the Forgejo tracker template is rstack's own. To update, change the commit and version in `mattpocock.lock`, fetch in `.upstream-matt`, review the diff, rebuild and test.
+
 ## GitHub and Forgejo PR workflows from tstack (v0.7.0)
 
 `babysit-pr`, `council`, `file-pr`, `full-send`, `full-stop`, `modernize`, `sol-loop` and `takeover` come from tstack at `b4260d8` (MIT, licence in each skill folder). They work on GitHub through `gh` and on Forgejo through `fj` (forgejo-cli). A PR is on Forgejo when its URL or the checkout's `origin` remote points at a host `fj` is logged in to. `babysit-pr/scripts/pr-wait` watches either forge. On Forgejo it reads the REST API with fj's saved token (or `FORGEJO_TOKEN`): commit statuses as checks, branch protection patterns as required checks, BEHIND from a compare, and DIRTY after two unmergeable polls on one head. Forgejo cannot resolve review threads through its API, so the skills ask the user to resolve them. `council` seats one vendor each from the `review` role, and saying "sol loop" asks for GPT Sol explicitly. Install `fj` and run `fj auth login` on each machine that works on Forgejo repositories.

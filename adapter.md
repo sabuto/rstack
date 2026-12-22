@@ -16,6 +16,19 @@ Respect `max_parallel_agents` across the entire workflow; run excess seats in su
 4. Replace Cursor Task and Claude Agent calls with T3 `delegate_task`, using the resolved `target`, applicable `role` and explicit brief. Do not pass Cursor slugs, `subagent_type` or `run_in_background`. Include scope, evidence required, permissions, relevant principles and project verification instructions; children don't inherit history. Isolate competing edits with `isolation: worktree`; worktrees start from committed files. For read-only reviews explicitly forbid edits and verify status. Follow T3 completion notifications, not polling. The parent integrates and verifies. Use the host's plan and question mechanisms, not Cursor-only tools.
 5. Discover project-specific verification skills such as `.claude/skills/verify-*/SKILL.md`. Respect their safety rules. No implicit deployment, destructive operation or production access.
 
+## Matt Pocock skills
+
+These rules apply to skills whose first line points here. They form their own workflow. Do not start `poteto-mode` or another pstack skill from one unless the user asks.
+
+- **Calling another skill.** Where the text says to call the Skill tool with NAME, read `skills/NAME/SKILL.md` under the distribution root and follow it. `tdd` here always means `skills/matt-tdd`, not pstack's `tdd`. A child does not know this rule: put the absolute path of each SKILL.md it needs in its brief.
+- **Naming commands to the user.** Write `/rstack:NAME` in Claude and `$rstack-NAME` in Codex, including where the text says `/setup-matt-pocock-skills` or `/to-spec`.
+- **Roles.** Implementers use the role that fits the ticket (`feature`, `refactoring`, `bug-fix`). Fact-finding, exploration and `research` use `research`. The codebase walk in `improve-codebase-architecture` uses `architecture`, or `judgment-and-prose` if the profile has no such role. Design-it-twice uses the `arena` seats, repeated in batches until there are three designs. Look up small facts locally instead of delegating.
+- **Merging.** In `implement-spec` the parent merges finished tickets itself and does not start a merger. `max_parallel_agents` caps implementers, even when more tickets are ready.
+- **Review.** Both `code-review` axes go to the seat chosen from the `review` role, as separate children. That satisfies `independent_review`. If the profile has no `review` role, ask.
+- **Verification.** `implement` and `implement-spec` also run the repository's required verification skill before reporting done.
+- **Test seams.** Seams agreed in the spec or ticket count as confirmed. A child that needs a new seam reports back to the parent, which asks the user.
+- **Forgejo.** When `origin` is a host `fj` is logged in to, `setup-matt-pocock-skills` proposes Forgejo and seeds `docs/agents/issue-tracker.md` from its `issue-tracker-forgejo.md`. Create missing labels with `fj repo labels create`.
+
 ## Project context for routing, setup and doctor
 
 - Get the actual **target** project ID from T3 thread/project metadata. If needed match the project workspace root via `t3_project_list` and `t3_worktree_status`, not its display name, repository name or generated skill directory. Use `t3_project_read` to inspect `defaultModelSelection`. If ambiguous, ask. For remote projects resolve on that machine, not using the caller's aliases or catalog. Do not delegate project content just to discover a route.

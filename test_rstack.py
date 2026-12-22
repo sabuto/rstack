@@ -9,7 +9,7 @@ from lifecycle import manage
 from route import setup
 
 from route import targets
-from rstack import DIST, ROOT, install_codex
+from rstack import DIST, MATT_LOCK, ROOT, add_matt, install_codex
 
 
 class Routing(unittest.TestCase):
@@ -131,7 +131,7 @@ class Installation(unittest.TestCase):
             manage('install', DIST, 'codex', store=store)
             original = (store / 'current').resolve()
             links = list((Path(folder) / '.agents/skills').iterdir())
-            self.assertEqual(len(links), 80)
+            self.assertEqual(len(links), 96)
             for link in links:
                 self.assertIn('name: ' + link.name + '\n', (link / 'SKILL.md').read_text())
             manage('update', DIST, store=store)
@@ -169,9 +169,38 @@ class Installation(unittest.TestCase):
             plugin = DIST / host
             self.assertIn('Lauren Tan', (plugin / 'LICENSE').read_text())
             skills = list(plugin.glob('skills/*/SKILL.md'))
-            self.assertEqual(len(skills), 80)
+            self.assertEqual(len(skills), 96)
             for skill in skills:
                 self.assertIn('../../adapter.md', skill.read_text())
+
+    def test_matt_skills(self):
+        quiet = {'matt-tdd', 'code-review', 'research', 'prototype'}
+        automatic = {'grilling', 'domain-modeling', 'codebase-design'}
+        for host, prefix in [('claude', ''), ('codex', 'rstack-')]:
+            skills = DIST / host / 'skills'
+            for item in MATT_LOCK['skills']:
+                original = Path(item).name
+                name = MATT_LOCK['rename'].get(original, original)
+                header, body = (skills / name / 'SKILL.md').read_text().split('\n---\n', 1)
+                policy = (skills / name / 'agents/openai.yaml').read_text()
+                with self.subTest(host=host, name=name):
+                    self.assertIn(f'\nname: {prefix}{name}\n', header)
+                    self.assertIn('Matt Pocock skills section', body)
+                    self.assertIn('Matt Pocock', (skills / name / 'LICENSE').read_text())
+                    self.assertEqual('disable-model-invocation: true' in header, name not in automatic)
+                    self.assertEqual('allow_implicit_invocation: false' in policy, name not in automatic)
+            self.assertTrue(quiet <= {path.name for path in skills.iterdir()})
+            self.assertNotIn('Matt Pocock', (skills / 'tdd/SKILL.md').read_text())
+            self.assertTrue((skills / 'setup-matt-pocock-skills/issue-tracker-forgejo.md').is_file())
+
+    def test_matt_skills_never_overwrite(self):
+        with tempfile.TemporaryDirectory() as folder:
+            taken = Path(folder) / Path(MATT_LOCK['skills'][0]).name
+            taken.mkdir()
+            (taken / 'SKILL.md').write_text('original')
+            with self.assertRaisesRegex(ValueError, 'already taken'):
+                add_matt(Path(folder), Path(folder))
+            self.assertEqual((taken / 'SKILL.md').read_text(), 'original')
 
     def test_no_clobber_and_repeat_install(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -186,5 +215,5 @@ class Installation(unittest.TestCase):
             conflict.unlink()
             install_codex(home)
             install_codex(home)
-            self.assertEqual(len(list(directory.iterdir())), 80)
+            self.assertEqual(len(list(directory.iterdir())), 96)
             self.assertTrue((directory / 'rstack-arena/SKILL.md').is_file())

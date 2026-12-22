@@ -1,0 +1,33 @@
+{
+  "repo": "https://github.com/mattpocock/skills.git",
+  "commit": "d1478fcb140db0b93c0c8df17bcfd311844749d0",
+  "version": "1.3.2",
+  "source": "skills",
+  "skills": [
+    "productivity/grilling",
+    "engineering/grill-with-docs",
+    "engineering/domain-modeling",
+    "engineering/codebase-design",
+    "engineering/to-spec",
+    "engineering/to-tickets",
+    "engineering/triage",
+    "engineering/wayfinder",
+    "engineering/improve-codebase-architecture",
+    "engineering/implement-spec",
+    "engineering/implement",
+    "engineering/setup-matt-pocock-skills",
+    "engineering/tdd",
+    "engineering/code-review",
+    "engineering/research",
+    "engineering/prototype"
+  ],
+  "rename": {
+    "tdd": "matt-tdd"
+  },
+  "explicit_only": [
+    "tdd",
+    "code-review",
+    "research",
+    "prototype"
+  ]
+}
