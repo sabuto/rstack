@@ -10,7 +10,7 @@ These come from [mattpocock/skills](https://github.com/mattpocock/skills) (MIT, 
 2. Plan: `/rstack:grill-with-docs`, then `/rstack:to-spec`, then `/rstack:to-tickets`.
 3. Build: `/rstack:implement` for one ticket, or `/rstack:implement-spec` for the whole spec.
 
-`/rstack:triage` sorts incoming issues, `/rstack:wayfinder` plans work too big for one session, and `/rstack:improve-codebase-architecture` looks for refactors. `grilling`, `domain-modeling` and `codebase-design` can also start on their own when a request fits.
+`/rstack:triage` sorts incoming issues, `/rstack:wayfinder` plans work too big for one session, and `/rstack:improve-codebase-architecture` looks for refactors. `/rstack:retro` (v0.9.0) reviews a coding session and suggests improvements to the agent's setup, such as missing checks, unclear standards or bloated `AGENTS.md` files; pstack's `reflect` only proposes skill edits. `retro` calls `writing-for-agents`, a style guide for skills, `AGENTS.md` and `CLAUDE.md`. `grilling`, `domain-modeling`, `codebase-design` and `writing-for-agents` can also start on their own when a request fits.
 
 `matt-tdd`, `code-review`, `research` and `prototype` are included because the skills above call them. They never start on their own. `matt-tdd` is renamed because pstack has its own `tdd`. The build stops if any other name clashes. Rules for running these skills under T3 are in `adapter.md`; the Forgejo tracker template is rstack's own. To update, change the commit and version in `mattpocock.lock`, fetch in `.upstream-matt`, review the diff, rebuild and test.
 

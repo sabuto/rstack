@@ -19,7 +19,9 @@
     "engineering/tdd",
     "engineering/code-review",
     "engineering/research",
-    "engineering/prototype"
+    "engineering/prototype",
+    "engineering/retro",
+    "productivity/writing-for-agents"
   ],
   "rename": {
     "tdd": "matt-tdd"
